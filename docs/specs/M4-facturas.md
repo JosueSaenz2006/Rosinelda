@@ -10,8 +10,8 @@ Filtro F3 (módulo 4) y Funcionalidad y BD: "No se repiten números de factura. 
 
 - [ ] `/panel/facturas`: tabla paginada (20 por página) con número, fecha y hora (Ecuador), cliente, método de pago, total y estado. Filtros: rango de fechas, estado, número.
 - [ ] `/panel/facturas/[id]`: detalle completo (cliente o "Consumidor final", líneas, subtotal, descuento, IVA con su tasa, total, forma de pago, cajero). Si está anulada: banda roja con motivo, quién y cuándo.
-- [ ] `/panel/facturas/[id]/imprimir`: versión ticket de 80 mm con CSS `@media print`, logo, datos del local desde `settings`, leyenda "Comprobante de demostración, sin validez tributaria". Botón que llama a `window.print()`.
-- [ ] Anular (solo admin): diálogo con motivo obligatorio (mínimo 10 caracteres). Tras anular, la factura conserva su número, el stock de cada insumo vuelve a su valor previo y el historial muestra movimientos `anulacion`.
+- [x] `/panel/facturas/[id]/imprimir`: versión ticket de 80 mm con CSS `@media print`, logo, datos del local desde `settings`, leyenda "Comprobante de demostración, sin validez tributaria". Botón que llama a `window.print()`.
+- [x] Anular (solo admin): diálogo con motivo obligatorio (mínimo 10 caracteres). Tras anular, la factura conserva su número, el stock de cada insumo vuelve a su valor previo y el historial muestra movimientos `anulacion`.
 - [x] Si el mismo administrador anula dos veces en el mismo milisegundo, solo una solicitud repone el stock. La otra recibe `409 YA_ANULADA` (prueba local en `tests/void-invoice.int.test.ts`).
 - [ ] Las ventas anuladas no cuentan en el panel.
 - [ ] El cajero ve el botón Anular deshabilitado con el texto "Solo administrador"; la API le responde 403.

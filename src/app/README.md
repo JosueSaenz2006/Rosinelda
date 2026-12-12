@@ -13,6 +13,7 @@ app/
   login/page.tsx             M7
   panel/                     requiere sesión · cada page.tsx llama requireRole()
     layout.tsx               menú lateral animado (Vibe Pack), alerta de stock bajo
+    error.tsx                aviso de error de carga con reintento sin repetir un pago
     page.tsx                 dashboard · admin · M6
     pos/page.tsx             cajero, admin · M2–M4
     facturas/page.tsx, [id]/page.tsx, [id]/imprimir/page.tsx   M4

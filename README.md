@@ -84,14 +84,14 @@ Garantías del diseño:
 11. **Catálogo**: cambia el precio de "Copa Rosinelda", sube una foto (se guarda en Vercel Blob) y edita la receta. Recarga `/menu`: el precio nuevo aparece.
 12. **Promociones**: crea "2x1 en granizados" y recarga `/`: aparece en la portada. **Configuración**: cambia el IVA o los textos del sitio.
 
-Pruebas automáticas: `pnpm test` (40 pruebas de dinero, IVA, descuentos, recetas, stock, número de factura y fechas de Ecuador).
+Pruebas automáticas: `pnpm test` (59 pruebas de dinero, IVA, descuentos, recetas, stock, concurrencia, facturación, fechas de Ecuador y protección del seed).
 
 ## Uso de inteligencia artificial
 
 - **Desarrollo guiado por specs.** Antes de escribir código se redactó `docs/` (rúbrica, stack, arquitectura, base de datos, plan de 48 h) y una spec por módulo en `docs/specs/` con criterios de aceptación y la prueba del jurado. Cada carpeta tiene un `README.md` de contexto.
-- **`AGENTS.md` y `CLAUDE.md`** son el contrato para los agentes de código (Claude Code): reglas de dinero en centavos, transacción única de venta, permisos por rol, marca y accesibilidad.
+- **`AGENTS.md` y `CLAUDE.md`** son el contrato para los agentes de código (Claude Code y Codex): reglas de dinero en centavos, transacción única de venta, permisos por rol, marca y accesibilidad.
 - **Implementación con Claude Code** (modelo Claude de Anthropic), fase por fase, verificando cada una con `pnpm typecheck`, `pnpm lint`, `pnpm test` y `pnpm build`.
-- **Revisión humana** de lo crítico: cálculo de IVA y descuentos, venta atómica, stock que no baja de cero, anulación y permisos. Esas reglas están respaldadas por las pruebas de `tests/`.
+- **Verificación local con Codex.** Pruebas de integración con libSQL, recorrido del jurado en Chromium, ajustes de accesibilidad y correcciones de concurrencia, impresión y actualización de precios. El despliegue y la verificación en producción siguen pendientes.
 - Ningún dato del negocio (precios, contacto, horario) se tomó de internet: lo que no venía en la carpeta del cliente está marcado como demostración.
 
 ## Datos de demostración
@@ -102,20 +102,20 @@ La carpeta entregada por el cliente incluye marca, logo, colores y fotos de prod
 
 ```bash
 pnpm install
-cp .env.example .env.local      # completar Turso, Blob y SESSION_SECRET
+cp .env.example .env.local      # usar file:local.db y un SESSION_SECRET aleatorio de 32+ caracteres
 pnpm db:migrate
-pnpm db:seed
+pnpm db:seed                    # borra y recarga la base de demostración
 pnpm dev
 ```
 
-Sin Turso a mano, funciona con un archivo local: `TURSO_DATABASE_URL=file:local.db` y cualquier `SESSION_SECRET` de 32 caracteres o más (`openssl rand -hex 32`).
+Sin token de Blob se usan las fotos locales de `public/products/`. La subida de fotos desde el panel requiere Blob. Para trabajar sin Turso usa un archivo local, `TURSO_DATABASE_URL=file:local.db` y cualquier `SESSION_SECRET` de 32 caracteres o más (`openssl rand -hex 32`).
 
 ## Despliegue en Vercel
 
 1. Crea la base en Turso (`turso db create rosinelda`) y copia la URL `libsql://…` y un token (`turso db tokens create rosinelda`).
 2. Importa el repositorio en Vercel. En **Storage** crea un **Blob store** y conéctalo al proyecto (agrega `BLOB_READ_WRITE_TOKEN`).
 3. En **Settings → Environment Variables** agrega `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` y `SESSION_SECRET`.
-4. En tu máquina, con esas mismas variables en `.env.local`: `pnpm db:migrate`, `pnpm images:prepare` (sube las 20 fotos a Blob) y `pnpm db:seed`.
+4. Con la base de demostración seleccionada en `.env.local`, ejecuta `pnpm db:migrate` y `pnpm images:prepare` para subir las 20 fotos a Blob. Solo si puedes **borrar todos los datos de esa base**, usa `pnpm db:seed --allow-production-reset`. Sin el indicador, el seed bloquea bases remotas y entornos de producción.
 5. Despliega. La portada y el menú se regeneran cada 60 s y al guardar cambios desde el panel.
 
 ## Decisiones tomadas por defecto

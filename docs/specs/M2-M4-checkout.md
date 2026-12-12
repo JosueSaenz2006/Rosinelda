@@ -18,11 +18,11 @@ El cajero arma un pedido, aplica un descuento opcional, cobra con un método sim
 - [ ] El servidor ignora precios enviados por el cliente: relee `price_cents` y el IVA vigente al cobrar.
 - [ ] Cambiar un precio en el catálogo se ve en el POS sin recargar manualmente (refetch al enfocar la pestaña y cada 30 s, más el precio que devuelve el servidor al cobrar).
 - [ ] Efectivo: calcula vuelto; si lo recibido es menor al total, el intento se guarda como `rechazado` y la venta no se crea.
-- [ ] Tarjeta: la tarjeta de prueba terminada en `0002` siempre se rechaza; `4242` siempre se aprueba. El rechazo queda guardado.
+- [x] Tarjeta: la tarjeta de prueba terminada en `0002` siempre se rechaza; `4242` siempre se aprueba. El rechazo queda guardado.
 - [ ] Transferencia: exige referencia (6–20 caracteres alfanuméricos); una referencia ya usada en un pago aprobado da `409 REFERENCIA_DUPLICADA`.
-- [ ] Pago aprobado → existe exactamente una venta, una factura con número nuevo, sus líneas, su intento aprobado y sus movimientos de inventario.
-- [ ] Pago rechazado o falta de stock → no existe venta, ni factura, ni movimiento; sí existe el intento con su estado y motivo.
-- [ ] Doble clic o reintento con el mismo `checkoutId` → no duplica; devuelve la venta ya creada.
+- [x] Pago aprobado → existe exactamente una venta, una factura con número nuevo, sus líneas, su intento aprobado y sus movimientos de inventario.
+- [x] Pago rechazado o falta de stock → no existe venta, ni factura, ni movimiento; sí existe el intento con su estado y motivo.
+- [x] El mismo `checkoutId` y pedido devuelve la venta original. Un pedido distinto recibe `409 CONFLICTO` (verificado en libSQL local).
 - [ ] Sin stock suficiente para una receta → `409 SIN_STOCK` nombrando el insumo y cuánto falta. El POS además marca como "agotado" lo que no se puede preparar ni una vez.
 - [ ] Tras cobrar: pantalla de éxito con número de factura, vuelto (si aplica) y botones "Imprimir" y "Nueva venta".
 
@@ -85,14 +85,14 @@ Rol: cajero o admin.
 ## Algoritmo del servicio (`src/server/services/checkout.ts`)
 
 1. Validar con Zod. `requireRole(['cajero','admin'])`.
-2. Si existe `sales.checkout_id = checkoutId` → devolver esa venta (200).
+2. Si existe `sales.checkout_id = checkoutId`, comparar usuario, líneas agrupadas, cliente, pago y descuento o promoción. Devolver la venta (200) si coinciden o `409 CONFLICTO` si difieren.
 3. Leer productos pedidos (activos), recetas, insumos, IVA vigente y la promoción si aplica. Producto inactivo → 409.
 4. Calcular totales con `money.ts`.
 5. Calcular consumo agregado por insumo: Σ (cantidad de línea × cantidad de receta), **sumando** si el mismo insumo aparece en varias líneas.
 6. Prevalidar stock con lo leído. Si falta → guardar intento `error` con motivo "Sin stock: …" y responder 409.
 7. Evaluar el pago con la regla (pura, sin BD). Si es rechazado → `INSERT payment_attempts (status='rechazado', sale_id NULL)` en una escritura propia y responder 402.
 8. Pago aprobado → construir y ejecutar **un** `client.batch([...], 'write')`:
-   1. `INSERT sales`
+   1. `INSERT sales` solo si productos activos, nombres, precios, receta completa, insumos activos, IVA y promoción siguen vigentes. El resto del lote exige esa venta por su ID nuevo. Si cambió el catálogo devolver `409 CONFLICTO` sin cobrar.
    2. `INSERT sale_items` × líneas
    3. por insumo: `UPDATE supplies SET stock = stock - :q …` y `INSERT inventory_movements (type 'venta', quantity -:q, stock_after = (SELECT stock …))`
    4. `INSERT payment_attempts (status 'aprobado', sale_id)`
@@ -100,7 +100,7 @@ Rol: cajero o admin.
    6. `SELECT number FROM invoices WHERE id = :invoiceId` (última sentencia, para devolver el número)
 9. Si el batch falla:
    - `CHECK constraint failed` sobre `supplies` → otra caja vendió antes: guardar intento `error` "Sin stock" y responder 409.
-   - `UNIQUE … sales.checkout_id` → devolver la venta existente.
+   - `UNIQUE … sales.checkout_id` → aplicar otra vez la comparación del paso 2.
    - `UNIQUE … transfer_reference` → 409 `REFERENCIA_DUPLICADA` y guardar intento `rechazado`.
    - Otro → guardar intento `error`, 500.
 10. `revalidatePath('/panel')`.
