@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Banknote, ChevronDown, CreditCard, Landmark } from 'lucide-react'
 import { api, ApiClientError } from '@/lib/api-client'
 import { formatUSD, parseUSD, type Totals } from '@/lib/money'
+import { formatQty } from '@/lib/recipes'
 import { cn } from '@/lib/utils'
 import { Dialog } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
@@ -86,10 +87,15 @@ export function ChargeDialog({
       const e = err as ApiClientError
       if (e.code === 'SIN_STOCK') {
         const f = (e.details as { faltantes?: { name: string; unit: string; needed: number; available: number }[] })?.faltantes ?? []
-        setError({ message: 'No alcanza el inventario para este pedido.', lines: f.map((x) => `${x.name}: faltan ${x.needed - x.available} ${x.unit}`) })
+        setError({ message: 'No hay stock suficiente. Reduce la cantidad o pide una reposición.', lines: f.map((x) => `${x.name} · faltante de ${formatQty(x.needed - x.available, x.unit)}`) })
         onStockError()
-      } else if (e.code === 'VALIDACION' && e.details && typeof e.details === 'object') {
-        setError({ message: e.message })
+      } else if (e.code === 'PAGO_RECHAZADO') {
+        setError({ message: `${e.message}. ${method === 'efectivo' ? 'Corrige el monto recibido o cambia de método.' : 'Prueba otra tarjeta o cambia de método.'}` })
+      } else if (e.code === 'PRODUCTO_INACTIVO' || e.code === 'CONFLICTO') {
+        setError({ message: e.code === 'PRODUCTO_INACTIVO' ? `${e.message}. Cierra el cobro y revisa el pedido.` : e.message })
+        onStockError()
+      } else if (e.code === 'RED') {
+        setError({ message: 'Se perdió la conexión. Revisa las facturas antes de cambiar el pedido o volver a cobrar.' })
       } else {
         setError({ message: e.message })
       }

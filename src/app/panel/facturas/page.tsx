@@ -13,8 +13,9 @@ export const metadata = { title: 'Facturas' }
 const PAGE = 20
 
 export default async function FacturasPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await requirePageRole(['admin', 'cajero'])
+  const actor = await requirePageRole(['admin', 'cajero'])
   const sp = await searchParams
+  const filtered = Boolean(sp.q || sp.estado || sp.desde || sp.hasta || sp.pagina)
   const page = Math.max(1, Number(sp.pagina) || 1)
   const from = sp.desde && /^\d{4}-\d{2}-\d{2}$/.test(sp.desde) ? ecuadorDateStart(sp.desde) : undefined
   const to = sp.hasta && /^\d{4}-\d{2}-\d{2}$/.test(sp.hasta) ? ecuadorDateStart(sp.hasta) + 86_400_000 : undefined
@@ -27,7 +28,7 @@ export default async function FacturasPage({ searchParams }: { searchParams: Pro
   }
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader title="Facturas" description="Busca por número, cliente o cédula. Abre una factura para verla, imprimirla o anularla." />
+      <PageHeader title="Facturas" description={actor.role === 'admin' ? 'Busca por número, cliente o cédula. Abre una factura para verla, imprimirla o anularla.' : 'Busca por número, cliente o cédula para ver o imprimir una factura. Solo administración puede anularla.'} />
       <form className="mb-4 grid gap-3 rounded-2xl border border-cacao/10 bg-white p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]" role="search">
         <label className="flex flex-col gap-1 text-sm font-semibold">
           Buscar
@@ -59,11 +60,11 @@ export default async function FacturasPage({ searchParams }: { searchParams: Pro
 
       {rows.length === 0 ? (
         <EmptyState
-          title="No hay facturas con esos filtros"
-          body="Prueba con otro rango de fechas o limpia la búsqueda."
+          title={filtered ? 'No hay facturas con esos filtros' : 'Aún no se han emitido facturas'}
+          body={filtered ? 'Revisa el número o cambia el intervalo de fechas.' : 'La primera factura aparecerá aquí cuando se apruebe un pago en caja.'}
           action={
-            <Link href="/panel/pos" className={buttonClass('primary')}>
-              Ir a la caja
+            <Link href={filtered ? '/panel/facturas' : '/panel/pos'} className={buttonClass('primary')}>
+              {filtered ? 'Ver todas las facturas' : 'Ir a la caja'}
             </Link>
           }
         />

@@ -8,10 +8,10 @@ export const loginSchema = z.object({
 })
 
 const customerSchema = z.object({
-  name: z.string().trim().min(2).max(120),
+  name: z.string().trim().min(2, 'Escribe el nombre del cliente con al menos dos caracteres.').max(120, 'El nombre admite hasta 120 caracteres.'),
   idNumber: z.string().trim().regex(/^\d{10}(\d{3})?$/, 'Cédula (10 dígitos) o RUC (13 dígitos)'),
-  email: z.string().trim().email().max(120).optional().or(z.literal('').transform(() => undefined)),
-  address: z.string().trim().max(200).optional().or(z.literal('').transform(() => undefined)),
+  email: z.string().trim().email('Revisa el correo del cliente.').max(120, 'El correo admite hasta 120 caracteres.').optional().or(z.literal('').transform(() => undefined)),
+  address: z.string().trim().max(200, 'La dirección admite hasta 200 caracteres.').optional().or(z.literal('').transform(() => undefined)),
 })
 
 export const paymentSchema = z.discriminatedUnion('method', [

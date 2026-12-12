@@ -109,7 +109,7 @@ export default async function FacturaPage({ params }: { params: Promise<{ id: st
           <Card className="p-5 text-sm">
             <h2 className="mb-2 font-bold">Movimientos de inventario</h2>
             {inv.movements.length === 0 ? (
-              <p className="text-canela">Sin movimientos.</p>
+              <p className="text-canela">Esta factura no tiene movimientos de inventario registrados.</p>
             ) : (
               <ul className="space-y-1.5">
                 {inv.movements.map((m, i) => (

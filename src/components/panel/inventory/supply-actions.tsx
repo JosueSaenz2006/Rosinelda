@@ -32,7 +32,7 @@ export function MovementButton({ supply, type }: { supply: Supply; type: 'ingres
     const errs: typeof errors = {}
     if (!Number.isFinite(n) || n === 0) errs.qty = 'Escribe una cantidad distinta de cero'
     else if (type === 'ingreso' && n < 0) errs.qty = 'Un ingreso suma stock; usa un ajuste para restar'
-    else if (after !== null && after < 0) errs.qty = 'El stock quedaría negativo'
+    else if (after !== null && after < 0) errs.qty = `Solo hay ${formatQty(supply.stock, supply.unit)}. Reduce la cantidad que quieres retirar.`
     if (type === 'ajuste' && note.trim().length < 3) errs.note = 'Explica el ajuste (merma, conteo físico…)'
     setErrors(errs)
     if (Object.keys(errs).length) return
@@ -45,7 +45,7 @@ export function MovementButton({ supply, type }: { supply: Supply; type: 'ingres
       setNote('')
       router.refresh()
     } catch (err) {
-      toast.error((err as Error).message)
+      setErrors({ qty: (err as Error).message })
     } finally {
       setBusy(false)
     }
@@ -53,7 +53,7 @@ export function MovementButton({ supply, type }: { supply: Supply; type: 'ingres
 
   return (
     <>
-      <Button variant={type === 'ingreso' ? 'secondary' : 'ghost'} size="sm" onClick={() => setOpen(true)}>
+      <Button variant={type === 'ingreso' ? 'secondary' : 'ghost'} size="sm" onClick={() => { setErrors({}); setOpen(true) }}>
         {type === 'ingreso' ? 'Ingreso' : 'Ajuste'}
       </Button>
       <Dialog

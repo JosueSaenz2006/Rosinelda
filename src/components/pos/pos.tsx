@@ -106,7 +106,9 @@ export function Pos({ cashierName }: { cashierName: string }) {
     ivaRateBp: catalog?.ivaRateBp ?? 1500,
   })
   const itemCount = lines.reduce((a, l) => a + l.line.quantity, 0)
+  const unavailable = catalog && order ? order.cart.filter((l) => !byId.has(l.productId)) : []
 
+  const canCharge = lines.length > 0 && unavailable.length === 0
   const visible = useMemo(() => {
     if (!catalog) return []
     const q = query.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -178,7 +180,7 @@ export function Pos({ cashierName }: { cashierName: string }) {
       } else if (e.key === 'F2') {
         e.preventDefault()
         resetOrder()
-      } else if (e.key === 'Enter' && !t.closest('button,a') && !charging && !discountOpen && lines.length > 0 && (!typing || t === searchRef.current)) {
+      } else if (e.key === 'Enter' && !t.closest('button,a') && !charging && !discountOpen && canCharge && (!typing || t === searchRef.current)) {
         if (t === searchRef.current && visible.length === 1 && query) return
         e.preventDefault()
         setCharging(true)
@@ -186,7 +188,7 @@ export function Pos({ cashierName }: { cashierName: string }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [charging, discountOpen, result, lines.length, resetOrder, visible.length, query])
+  }, [charging, discountOpen, result, canCharge, resetOrder, visible.length, query])
 
   function onSearchKey(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === 'Enter' && visible.length === 1 && query) {
@@ -220,6 +222,7 @@ export function Pos({ cashierName }: { cashierName: string }) {
       onClear={() => setOrder((o) => (o ? { ...o, cart: [], discount: { kind: 'none' } } : o))}
       onDiscount={() => setDiscountOpen(true)}
       onRemoveDiscount={() => setOrder((o) => (o ? { ...o, discount: { kind: 'none' } } : o))}
+      canCharge={canCharge}
       onCharge={() => setCharging(true)}
     />
   )
@@ -265,11 +268,19 @@ export function Pos({ cashierName }: { cashierName: string }) {
           </div>
         </div>
 
-        {loadError && !catalog && (
+        {loadError && (
           <div className="rounded-2xl bg-fresa/10 p-4 text-fresa" role="alert">
-            No se pudo cargar el catálogo: {loadError}{' '}
-            <button className="font-semibold underline" onClick={load}>
+            {catalog ? 'No se pudo actualizar el catálogo. Los precios visibles pueden haber cambiado.' : 'No se pudo cargar el catálogo.'} {loadError}{' '}
+            <button className="min-h-11 font-semibold underline" onClick={load}>
               Reintentar
+            </button>
+          </div>
+        )}
+        {unavailable.length > 0 && (
+          <div role="alert" className="mb-3 rounded-2xl bg-mango px-4 py-3">
+            Hay productos retirados del catálogo en este pedido. El total solo incluye los disponibles.
+            <button className="block min-h-11 font-semibold underline" onClick={() => setCart((cart) => cart.filter((l) => byId.has(l.productId)))}>
+              Quitar los productos retirados
             </button>
           </div>
         )}
@@ -281,7 +292,18 @@ export function Pos({ cashierName }: { cashierName: string }) {
           </div>
         )}
         {catalog && visible.length === 0 && (
-          <p className="py-16 text-center text-canela">No hay productos que coincidan con “{query}”.</p>
+          <div className="py-16 text-center text-canela" role="status">
+            {catalog.products.length === 0 ? (
+              <p>No hay productos a la venta. Pide a administración que active los productos con receta.</p>
+            ) : (
+              <>
+                <p>{query ? `No encontramos productos para “${query}”.` : 'Esta categoría no tiene productos a la venta.'}</p>
+                <button className="min-h-11 font-semibold underline" onClick={() => { setCategory('todas'); setQuery(''); searchRef.current?.focus() }}>
+                  Ver todos los productos
+                </button>
+              </>
+            )}
+          </div>
         )}
         {catalog && (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
@@ -340,7 +362,7 @@ export function Pos({ cashierName }: { cashierName: string }) {
               {formatUSD(totals.totalCents)}
             </motion.span>
           </button>
-          <Button size="lg" disabled={lines.length === 0} onClick={() => setCharging(true)}>
+          <Button size="lg" disabled={!canCharge} onClick={() => setCharging(true)}>
             Cobrar
           </Button>
         </div>
@@ -405,7 +427,10 @@ export function Pos({ cashierName }: { cashierName: string }) {
             totals={totals}
             order={order}
             onPaid={onPaid}
-            onStockError={load}
+            onStockError={() => {
+              load()
+              window.scrollTo({ top: 0 })
+            }}
           />
           <DiscountDialog
             open={discountOpen}
@@ -426,7 +451,7 @@ export function Pos({ cashierName }: { cashierName: string }) {
 }
 
 function Ticket({
-  lines, totals, discount, promoTitle, bump, targetRef, cashierName, onQty, onRemove, onClear, onDiscount, onRemoveDiscount, onCharge,
+  lines, totals, discount, promoTitle, bump, targetRef, cashierName, onQty, onRemove, onClear, onDiscount, onRemoveDiscount, canCharge, onCharge,
 }: {
   lines: { line: CartLine; product: PosProduct }[]
   totals: ReturnType<typeof computeTotals>
@@ -440,6 +465,7 @@ function Ticket({
   onClear: () => void
   onDiscount: () => void
   onRemoveDiscount: () => void
+  canCharge: boolean
   onCharge: () => void
 }) {
   const discountLabel =
@@ -462,7 +488,7 @@ function Ticket({
         {lines.length === 0 ? (
           <div className="flex h-full min-h-40 flex-col items-center justify-center gap-2 px-6 text-center text-canela">
             <ShoppingBag className="size-10 text-vainilla" aria-hidden />
-            <p>Toca un producto para agregarlo.</p>
+            <p>Tu pedido está vacío. Elige un producto para empezar.</p>
             <p className="text-xs">Atajos: / buscar · Enter cobrar · F2 nueva venta</p>
           </div>
         ) : (
@@ -532,7 +558,7 @@ function Ticket({
             {formatUSD(totals.totalCents)}
           </motion.span>
         </div>
-        <Button size="lg" className="mt-4 w-full text-lg" disabled={lines.length === 0} onClick={onCharge}>
+        <Button size="lg" className="mt-4 w-full text-lg" disabled={!canCharge} onClick={onCharge}>
           Cobrar {lines.length > 0 && formatUSD(totals.totalCents)}
         </Button>
       </div>

@@ -75,7 +75,11 @@ async function Supplies({ q, low, isAdmin }: { q?: string; low: boolean; isAdmin
         {!low && lowCount > 0 && <p className="text-sm text-canela">{lowCount} bajo el mínimo</p>}
       </div>
       {supplies.length === 0 ? (
-        <EmptyState title={low ? 'Ningún insumo está bajo el mínimo' : 'No hay insumos con ese nombre'} body={low ? 'El inventario está en orden.' : undefined} />
+        <EmptyState
+          title={q ? 'No encontramos insumos con ese nombre' : low ? 'Todos los insumos superan el mínimo' : 'Aún no hay insumos'}
+          body={q ? 'Prueba con otra palabra o quita los filtros.' : low ? 'No hay reposiciones pendientes.' : isAdmin ? 'Pulsa «Nuevo insumo» para registrar el primero.' : 'Pide a administración que registre los insumos.'}
+          action={(low || q) && <Link className="inline-flex min-h-11 items-center font-semibold underline" href="/panel/inventario">Ver todos los insumos</Link>}
+        />
       ) : (
         <Table className="max-lg:[&_thead]:sr-only max-lg:[&_tr]:grid max-lg:[&_tr]:grid-cols-[minmax(0,1fr)_auto] max-lg:[&_tr]:items-center max-lg:[&_tr]:border-b max-lg:[&_tr]:p-3 max-lg:[&_td]:border-0 max-lg:[&_td]:px-1 max-lg:[&_td]:py-1">
           <caption className="sr-only">Insumos</caption>
@@ -161,7 +165,11 @@ async function History({ supplyId, type }: { supplyId?: string; type?: string })
         <button className="min-h-11 rounded-full bg-vainilla-100 px-5 text-sm font-semibold hover:bg-vainilla">Filtrar</button>
       </form>
       {rows.length === 0 ? (
-        <EmptyState title="Sin movimientos con esos filtros" />
+        <EmptyState
+          title={supplyId || type ? 'No hay movimientos con esos filtros' : 'Todavía no hay movimientos'}
+          body="Aquí aparecerán los ingresos, las ventas, los ajustes y las anulaciones."
+          action={(supplyId || type) && <Link className="inline-flex min-h-11 items-center font-semibold underline" href="/panel/inventario?vista=historial">Ver todos los movimientos</Link>}
+        />
       ) : (
         <Table className="max-lg:[&_thead]:sr-only max-lg:[&_tr]:grid max-lg:[&_tr]:grid-cols-[minmax(0,1fr)_auto] max-lg:[&_tr]:items-center max-lg:[&_tr]:border-b max-lg:[&_tr]:p-3 max-lg:[&_td]:border-0 max-lg:[&_td]:px-1 max-lg:[&_td]:py-1">
           <caption className="sr-only">Movimientos de inventario</caption>
