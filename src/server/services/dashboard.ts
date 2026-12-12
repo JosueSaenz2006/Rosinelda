@@ -13,7 +13,7 @@ export type Dashboard = {
   series: { label: string; cents: number; count: number }[]
   lowStock: { id: string; name: string; unit: string; stock: number; min_stock: number }[]
   lastInvoices: { id: string; number: number; customer_name: string; total_cents: number; status: string; issued_at: number; payment_method: string }[]
-  heladoDelDia: { product_name: string; qty: number } | null
+  heladoDelDia: { product_name: string; image_url: string | null; qty: number } | null
 }
 
 /** Todo el panel en un solo viaje de lectura a Turso. */
@@ -42,7 +42,7 @@ export async function getDashboard(range: RangeKey, now: number = Date.now()): P
     { sql: 'SELECT id, name, unit, stock, min_stock FROM supplies WHERE active = 1 AND stock <= min_stock ORDER BY (stock * 1.0 / NULLIF(min_stock, 0)), name LIMIT 8', args: [] },
     { sql: 'SELECT id, number, customer_name, total_cents, status, issued_at, payment_method FROM invoices ORDER BY number DESC LIMIT 6', args: [] },
     {
-      sql: `SELECT si.product_name, SUM(si.quantity) AS qty FROM sale_items si JOIN sales s ON s.id = si.sale_id
+      sql: `SELECT si.product_name, p.image_url, SUM(si.quantity) AS qty FROM sale_items si JOIN sales s ON s.id = si.sale_id
               JOIN products p ON p.id = si.product_id JOIN categories c ON c.id = p.category_id
              WHERE c.slug = 'sabores' AND ${done} GROUP BY si.product_id ORDER BY qty DESC LIMIT 1`,
       args: [today.start, today.end],
@@ -70,7 +70,7 @@ export async function getDashboard(range: RangeKey, now: number = Date.now()): P
     })
   }
 
-  const helado = rowsOf<{ product_name: string; qty: number }>(r[8])[0] ?? null
+  const helado = rowsOf<{ product_name: string; image_url: string | null; qty: number }>(r[8])[0] ?? null
   return {
     range,
     cards: {

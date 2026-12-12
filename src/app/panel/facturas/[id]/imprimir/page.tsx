@@ -18,10 +18,10 @@ export default async function ImprimirPage({ params }: { params: Promise<{ id: s
   if (!inv) notFound()
   const num = formatInvoiceNumber(inv.number)
   return (
-    <div className="min-h-dvh bg-vainilla-50 py-6 print:bg-white print:py-0">
-      <style>{`@page { size: 80mm auto; margin: 4mm; }`}</style>
+    <div className="min-h-dvh bg-vainilla-50 py-6 print:min-h-0 print:bg-white print:py-0">
+      <style>{`@page { size: 80mm 240mm; margin: 4mm; } @media print { body { min-height: 0 !important; } tr, dl { break-inside: avoid; } }`}</style>
       <PrintActions />
-      <article className="mx-auto w-[80mm] bg-white p-4 font-sans text-[11px] leading-snug text-black shadow-sm print:w-auto print:p-0 print:shadow-none">
+      <article className="mx-auto w-[80mm] bg-white p-4 font-sans text-[11px] leading-snug text-black shadow-sm [overflow-wrap:anywhere] print:w-full print:max-w-[72mm] print:p-0 print:shadow-none">
         <header className="text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/rosinelda-logo.svg" alt="La Rosinelda" className="mx-auto h-16 w-auto" />

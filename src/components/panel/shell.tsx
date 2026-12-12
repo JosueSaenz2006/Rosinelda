@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { Logo } from '@/components/ui/logo'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
@@ -140,7 +141,7 @@ export function PanelShell({ actor, lowStockCount, children }: { actor: { name: 
         >
           <div className={cn('mb-6 flex items-center gap-2 px-1', collapsed ? 'justify-center' : 'justify-between')}>
             <Link href="/" className="flex items-center gap-2 rounded-xl bg-white p-1.5" aria-label="Ver el sitio público">
-              <img src="/brand/rosinelda-logo.svg" alt="" className="size-9" />
+              <Logo className="w-9" />
             </Link>
             {!collapsed && <span className="mr-auto text-sm font-semibold text-white/80">Panel</span>}
           </div>
@@ -163,16 +164,16 @@ export function PanelShell({ actor, lowStockCount, children }: { actor: { name: 
 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Barra superior móvil */}
-          <header className="no-print sticky top-0 z-30 flex items-center gap-3 border-b border-cacao/10 bg-white/95 px-4 py-2 backdrop-blur lg:hidden">
+          <header className="no-print sticky top-0 z-30 flex h-[61px] items-center gap-3 border-b border-cacao/10 bg-white/95 px-4 py-2 backdrop-blur lg:hidden">
             <button onClick={() => setDrawer(true)} className="grid size-11 place-items-center rounded-xl hover:bg-vainilla-50" aria-label="Abrir menú">
               <Menu className="size-6" />
             </button>
-            <img src="/brand/rosinelda-logo.svg" alt="La Rosinelda" className="size-9" />
+            <Logo className="w-9" />
             <span className="ml-auto rounded-full bg-vainilla-50 px-2.5 py-1 text-xs font-semibold">{actor.role === 'admin' ? 'Admin' : 'Caja'}</span>
           </header>
 
           {lowStockCount > 0 && (
-            <div className="no-print flex items-center gap-2 bg-mango px-4 py-2 text-sm text-cacao lg:px-8" role="status">
+            <div className="no-print flex items-center gap-2 bg-mango lg:sticky lg:top-0 lg:z-30 lg:h-9 px-4 py-2 text-sm text-cacao lg:px-8" role="status">
               <TriangleAlert className="size-4 shrink-0" aria-hidden />
               <span>
                 {lowStockCount === 1 ? 'Un insumo está' : `${lowStockCount} insumos están`} en el mínimo o por debajo.
@@ -183,7 +184,7 @@ export function PanelShell({ actor, lowStockCount, children }: { actor: { name: 
             </div>
           )}
 
-          <main className={cn('flex-1', isPos ? 'p-0' : 'px-4 py-6 lg:px-8 lg:py-8')}>{children}</main>
+          <main className={cn('flex-1', isPos ? (lowStockCount ? 'p-0 lg:[--pos-offset:36px]' : 'p-0') : 'px-4 py-6 lg:px-8 lg:py-8')}>{children}</main>
         </div>
 
         {/* Menú móvil */}
@@ -210,7 +211,7 @@ export function PanelShell({ actor, lowStockCount, children }: { actor: { name: 
               >
                 <div className="mb-6 flex items-center justify-between px-1">
                   <span className="rounded-xl bg-white p-1.5">
-                    <img src="/brand/rosinelda-logo.svg" alt="La Rosinelda" className="size-9" />
+                    <Logo className="w-9" />
                   </span>
                   <button onClick={() => setDrawer(false)} className="grid size-11 place-items-center rounded-xl text-white hover:bg-white/10" aria-label="Cerrar menú">
                     <X className="size-6" />

@@ -3,7 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { CheckCircle2, Minus, Plus, Printer, RotateCcw, Search, ShoppingBag, Tag, Trash2, X } from 'lucide-react'
+import { CheckCircle2, IceCreamBowl, Minus, Plus, Printer, RotateCcw, Search, ShoppingBag, Tag, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { api } from '@/lib/api-client'
 import { computeTotals, formatUSD, type DiscountInput } from '@/lib/money'
@@ -159,6 +159,8 @@ export function Pos({ cashierName }: { cashierName: string }) {
   const resetOrder = useCallback(() => {
     setOrder(newOrder())
     setResult(null)
+    setQuery('')
+    setCategory('todas')
     setSheet(false)
     searchRef.current?.focus()
   }, [])
@@ -223,7 +225,7 @@ export function Pos({ cashierName }: { cashierName: string }) {
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_420px]">
       <section className="min-w-0 px-4 pb-32 pt-5 lg:px-6 lg:pb-8" aria-label="Productos">
-        <div className="sticky top-0 z-20 -mx-4 bg-[#fbf9f5]/95 px-4 pb-3 pt-1 backdrop-blur lg:-mx-6 lg:px-6">
+        <div className="sticky top-[61px] z-20 lg:top-[var(--pos-offset,0px)] -mx-4 bg-[#fbf9f5]/95 px-4 pb-3 pt-1 backdrop-blur lg:-mx-6 lg:px-6">
           <div className="flex items-center gap-3">
             <h1 className="sr-only">Caja</h1>
             <label className="relative flex-1">
@@ -252,7 +254,7 @@ export function Pos({ cashierName }: { cashierName: string }) {
                 aria-selected={category === c.id}
                 onClick={() => setCategory(c.id)}
                 className={cn(
-                  'min-h-10 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors',
+                  'min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors',
                   category === c.id ? 'border-cacao bg-cacao text-white' : 'border-cacao/15 bg-white text-cacao hover:border-cacao/40',
                 )}
               >
@@ -301,7 +303,7 @@ export function Pos({ cashierName }: { cashierName: string }) {
                       {p.imageUrl ? (
                         <Image src={p.imageUrl} alt="" fill sizes="(min-width:1280px) 18vw, (min-width:640px) 30vw, 48vw" className="object-cover" />
                       ) : (
-                        <div className="grid h-full place-items-center text-3xl font-bold text-vainilla">{p.name.slice(0, 1)}</div>
+                        <div className="grid h-full place-items-center text-canela"><IceCreamBowl className="size-12" strokeWidth={1.5} aria-hidden /></div>
                       )}
                       {qty > 0 && (
                         <span className="absolute right-2 top-2 grid min-w-7 place-items-center rounded-full bg-fresa px-2 py-0.5 text-sm font-bold text-white tabular">{qty}</span>
@@ -323,7 +325,7 @@ export function Pos({ cashierName }: { cashierName: string }) {
         )}
       </section>
 
-      <aside className="sticky top-0 hidden h-dvh border-l border-cacao/10 bg-white lg:flex lg:flex-col" aria-label="Ticket">
+      <aside className="sticky top-[var(--pos-offset,0px)] hidden h-[calc(100dvh-var(--pos-offset,0px))] border-l border-cacao/10 bg-white lg:flex lg:flex-col" aria-label="Ticket">
         {ticket}
       </aside>
 
@@ -357,7 +359,7 @@ export function Pos({ cashierName }: { cashierName: string }) {
               aria-label="Ticket"
             >
               <div className="flex justify-end px-3 pt-3">
-                <button onClick={() => setSheet(false)} className="grid size-10 place-items-center rounded-full hover:bg-vainilla-50" aria-label="Cerrar ticket">
+                <button onClick={() => setSheet(false)} className="grid size-11 place-items-center rounded-full hover:bg-vainilla-50" aria-label="Cerrar ticket">
                   <X className="size-5" />
                 </button>
               </div>
@@ -382,11 +384,11 @@ export function Pos({ cashierName }: { cashierName: string }) {
                 className="absolute left-0 top-0 overflow-hidden rounded-full border-2 border-white bg-vainilla shadow-lg"
                 style={{ width: size, height: size }}
                 initial={{ x: x0, y: y0, scale: 1.3, opacity: 1 }}
-                animate={{ x: [x0, (x0 + x1) / 2, x1], y: [y0, Math.min(y0, y1) - 90, y1], scale: [1.3, 1, 0.45], opacity: [1, 1, 0.2] }}
+                animate={{ x: [x0, (x0 + x1) / 2, x1], y: [y0, Math.max(12, Math.min(y0, y1) - 90), y1], scale: [1.3, 1, 0.45], opacity: [1, 1, 0.2] }}
                 transition={{ duration: 0.6, ease: 'easeInOut', times: [0, 0.45, 1] }}
                 onAnimationComplete={() => setFlyers((all) => all.filter((x) => x.id !== f.id))}
               >
-                {f.src && <img src={f.src} alt="" className="size-full object-cover" />}
+                {f.src && <Image src={f.src} alt="" width={56} height={56} unoptimized className="size-full object-cover" />}
               </motion.div>
             )
           })}
@@ -448,7 +450,7 @@ function Ticket({
           <p className="text-xs text-canela">Atiende {cashierName} · precios sin IVA</p>
         </div>
         {lines.length > 0 && (
-          <button onClick={onClear} className="flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-sm text-canela hover:bg-vainilla-50 hover:text-fresa">
+          <button onClick={onClear} className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm text-canela hover:bg-vainilla-50 hover:text-fresa">
             <RotateCcw className="size-4" aria-hidden /> Vaciar
           </button>
         )}
@@ -471,25 +473,25 @@ function Ticket({
                   initial={{ opacity: 0, x: 16 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -16, height: 0 }}
-                  className="flex items-center gap-3 px-2 py-3"
+                  className="grid grid-cols-[1fr_auto_auto] items-center gap-x-3 gap-y-2 px-2 py-3"
                 >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{product.name}</p>
+                  <div className="col-span-2 min-w-0">
+                    <p className="font-semibold [overflow-wrap:anywhere]">{product.name}</p>
                     <p className="text-xs text-canela tabular">{formatUSD(product.priceCents)} c/u</p>
                   </div>
-                  <div className="flex items-center rounded-xl border border-cacao/15">
-                    <button onClick={() => onQty(product.id, -1)} className="grid size-10 place-items-center rounded-l-xl hover:bg-vainilla-50" aria-label={`Quitar uno de ${product.name}`}>
+                  <div className="col-start-1 row-start-2 flex w-fit items-center rounded-xl border border-cacao/15">
+                    <button onClick={() => onQty(product.id, -1)} className="grid size-11 place-items-center rounded-l-xl hover:bg-vainilla-50" aria-label={`Quitar uno de ${product.name}`}>
                       <Minus className="size-4" />
                     </button>
                     <span className="w-7 text-center font-semibold tabular" aria-label={`Cantidad ${line.quantity}`}>
                       {line.quantity}
                     </span>
-                    <button onClick={() => onQty(product.id, 1)} className="grid size-10 place-items-center rounded-r-xl hover:bg-vainilla-50" aria-label={`Agregar uno de ${product.name}`}>
+                    <button onClick={() => onQty(product.id, 1)} className="grid size-11 place-items-center rounded-r-xl hover:bg-vainilla-50" aria-label={`Agregar uno de ${product.name}`}>
                       <Plus className="size-4" />
                     </button>
                   </div>
-                  <span className="w-16 text-right font-semibold tabular">{formatUSD(product.priceCents * line.quantity)}</span>
-                  <button onClick={() => onRemove(product.id)} className="grid size-10 place-items-center rounded-xl text-canela hover:bg-fresa/10 hover:text-fresa" aria-label={`Eliminar ${product.name}`}>
+                  <span className="col-span-2 text-right font-semibold tabular">{formatUSD(product.priceCents * line.quantity)}</span>
+                  <button onClick={() => onRemove(product.id)} className="col-start-3 row-start-1 grid size-11 place-items-center rounded-xl text-canela hover:bg-fresa/10 hover:text-fresa" aria-label={`Eliminar ${product.name}`}>
                     <Trash2 className="size-4" />
                   </button>
                 </motion.li>
@@ -504,7 +506,7 @@ function Ticket({
           <div className="mb-3 flex items-center gap-2 rounded-xl bg-mango px-3 py-2 text-sm text-cacao">
             <Tag className="size-4" aria-hidden />
             <span className="flex-1 truncate font-semibold">{discountLabel}</span>
-            <button onClick={onRemoveDiscount} className="grid size-8 place-items-center rounded-full hover:bg-cacao/10" aria-label="Quitar descuento">
+            <button onClick={onRemoveDiscount} className="grid size-11 place-items-center rounded-full hover:bg-cacao/10" aria-label="Quitar descuento">
               <X className="size-4" />
             </button>
           </div>
@@ -512,7 +514,7 @@ function Ticket({
           <button
             onClick={onDiscount}
             disabled={lines.length === 0}
-            className="mb-3 flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-canela hover:bg-white hover:text-cacao disabled:opacity-50"
+            className="mb-3 flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-canela hover:bg-white hover:text-cacao disabled:opacity-50"
           >
             <Tag className="size-4" aria-hidden /> Promoción o descuento
           </button>
@@ -578,7 +580,7 @@ function SaleSuccess({ result, onNew }: { result: SaleResult; onNew: () => void 
             </div>
           )}
         </dl>
-        <div className="mt-8 grid grid-cols-2 gap-3">
+        <div className="mt-8 grid gap-3 sm:grid-cols-2">
           <Link href={`/panel/facturas/${result.invoiceId}/imprimir`} target="_blank" className={buttonClass('outline', 'lg')}>
             <Printer className="size-5" aria-hidden /> Imprimir
           </Link>

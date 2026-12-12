@@ -10,7 +10,7 @@ import { buttonClass } from '@/components/ui/button'
 import { Input, Select } from '@/components/ui/field'
 
 export const metadata = { title: 'Facturas' }
-const PAGE = 30
+const PAGE = 20
 
 export default async function FacturasPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await requirePageRole(['admin', 'cajero'])
@@ -68,15 +68,15 @@ export default async function FacturasPage({ searchParams }: { searchParams: Pro
           }
         />
       ) : (
-        <Table>
+        <Table className="lg:max-xl:[&_td]:px-2 lg:max-xl:[&_th]:px-2 max-lg:[&_thead]:sr-only max-lg:[&_tr]:grid max-lg:[&_tr]:grid-cols-[1fr_auto] max-lg:[&_tr]:items-center max-lg:[&_tr]:border-b max-lg:[&_tr]:p-3 max-lg:[&_td]:border-0 max-lg:[&_td]:px-1 max-lg:[&_td]:py-1">
           <caption className="sr-only">Facturas emitidas</caption>
           <thead>
             <tr>
               <Th>Número</Th>
               <Th>Fecha</Th>
               <Th>Cliente</Th>
-              <Th className="hidden md:table-cell">Pago</Th>
-              <Th className="hidden md:table-cell">Cajero</Th>
+              <Th className="max-lg:text-xs max-lg:text-canela">Pago</Th>
+              <Th className="max-lg:text-xs max-lg:text-canela">Cajero</Th>
               <Th className="text-right">Total</Th>
               <Th>Estado</Th>
             </tr>
@@ -85,16 +85,16 @@ export default async function FacturasPage({ searchParams }: { searchParams: Pro
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-vainilla-50/40">
                 <Td>
-                  <Link href={`/panel/facturas/${r.id}`} className="font-semibold tabular underline-offset-2 hover:underline">
+                  <Link href={`/panel/facturas/${r.id}`} className="inline-flex min-h-11 items-center font-semibold tabular underline-offset-2 hover:underline">
                     {formatInvoiceNumber(r.number)}
                   </Link>
                 </Td>
-                <Td className="whitespace-nowrap text-canela tabular">{formatEcuador(r.issued_at)}</Td>
-                <Td>{r.customer_name}</Td>
-                <Td className="hidden md:table-cell">{PAYMENT_LABEL[r.payment_method] ?? r.payment_method}</Td>
-                <Td className="hidden md:table-cell">{r.cashier}</Td>
+                <Td className="whitespace-nowrap text-canela tabular max-lg:text-right max-sm:text-xs">{formatEcuador(r.issued_at)}</Td>
+                <Td className="max-lg:col-span-2 max-lg:row-start-2 [overflow-wrap:anywhere]">{r.customer_name}</Td>
+                <Td className="max-lg:text-xs max-lg:text-canela">{PAYMENT_LABEL[r.payment_method] ?? r.payment_method}</Td>
+                <Td className="max-lg:text-xs max-lg:text-canela">{r.cashier}</Td>
                 <Td className={`text-right font-semibold tabular ${r.status === 'anulada' ? 'text-canela line-through' : ''}`}>{formatUSD(r.total_cents)}</Td>
-                <Td>{r.status === 'anulada' ? <Badge tone="bad">Anulada</Badge> : <Badge tone="ok">Emitida</Badge>}</Td>
+                <Td className="max-lg:col-start-1 max-lg:row-start-4">{r.status === 'anulada' ? <Badge tone="bad">Anulada</Badge> : <Badge tone="ok">Emitida</Badge>}</Td>
               </tr>
             ))}
           </tbody>

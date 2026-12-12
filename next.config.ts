@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }],
   },
   poweredByHeader: false,
+  // El indicador flotante de desarrollo cubría «Cerrar sesión» en la barra contraída.
+  devIndicators: false,
 }
 
 export default nextConfig

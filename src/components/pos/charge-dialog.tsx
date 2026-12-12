@@ -107,7 +107,7 @@ export function ChargeDialog({
               aria-checked={method === m.id}
               onClick={() => setMethod(m.id)}
               className={cn(
-                'flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border text-sm font-semibold transition-colors',
+                'flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border text-xs font-semibold transition-colors sm:text-sm',
                 method === m.id ? 'border-cacao bg-cacao text-white' : 'border-cacao/15 hover:border-cacao/40',
               )}
             >

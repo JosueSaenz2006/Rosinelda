@@ -46,7 +46,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
               href={r.key === 'hoy' ? '/panel' : `/panel?rango=${r.key}`}
               aria-current={r.key === range ? 'page' : undefined}
               className={cn(
-                'min-h-10 rounded-full px-4 py-2 text-sm font-semibold transition-colors',
+                'min-h-11 rounded-full px-4 py-2 text-sm font-semibold transition-colors',
                 r.key === range ? 'bg-cacao text-white' : 'text-canela hover:text-cacao',
               )}
             >
@@ -56,8 +56,8 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
         </nav>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="p-5 sm:col-span-2 lg:col-span-1">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Card className="p-5">
           <p className="text-sm text-canela">Total vendido</p>
           <p className="mt-1 text-3xl font-bold tabular">{formatUSD(d.cards.totalCents)}</p>
           <p className="mt-1 text-xs text-canela">
@@ -94,7 +94,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
               <p className="text-sm font-semibold text-white/80">Sabor más pedido hoy</p>
               <p className="mt-2 text-3xl font-bold leading-tight">{d.heladoDelDia.product_name}</p>
               <p className="mt-1 text-white/85">{d.heladoDelDia.qty} servidos</p>
-              <Image src="/products/helado-de-palo.webp" alt="" width={160} height={160} className="absolute -bottom-6 -right-6 size-36 rotate-12 rounded-full object-cover opacity-90" />
+              {d.heladoDelDia.image_url && <Image src={d.heladoDelDia.image_url} alt="" width={112} height={112} className="ml-auto mt-2 size-24 rotate-12 rounded-full object-cover" />}
             </div>
           ) : (
             <div className="flex h-full min-h-52 flex-col justify-center bg-vainilla-50 p-5">
@@ -108,7 +108,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
         </Card>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Card className="p-5">
           <h2 className="mb-3 font-bold">Más vendidos</h2>
           {d.top.length === 0 ? (
@@ -118,9 +118,9 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
               {d.top.map((t, i) => (
                 <li key={t.product_id} className="flex items-center gap-3 text-sm">
                   <span className="grid size-7 shrink-0 place-items-center rounded-full bg-vainilla-100 text-xs font-bold">{i + 1}</span>
-                  <span className="flex-1 truncate">{t.product_name}</span>
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{t.product_name}</span>
                   <span className="tabular text-canela">{t.qty} u.</span>
-                  <span className="w-20 text-right font-semibold tabular">{formatUSD(t.cents)}</span>
+                  <span className="text-right font-semibold tabular">{formatUSD(t.cents)}</span>
                 </li>
               ))}
             </ol>
@@ -148,7 +148,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
             </ul>
           )}
         </Card>
-        <Card className="p-5">
+        <Card className="p-5 md:col-span-2 xl:col-span-1">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-bold">Insumos por reponer</h2>
             <Link href="/panel/inventario?bajo=1" className="text-sm font-semibold text-canela hover:text-cacao">

@@ -77,14 +77,14 @@ async function Supplies({ q, low, isAdmin }: { q?: string; low: boolean; isAdmin
       {supplies.length === 0 ? (
         <EmptyState title={low ? 'Ningún insumo está bajo el mínimo' : 'No hay insumos con ese nombre'} body={low ? 'El inventario está en orden.' : undefined} />
       ) : (
-        <Table>
+        <Table className="max-lg:[&_thead]:sr-only max-lg:[&_tr]:grid max-lg:[&_tr]:grid-cols-[minmax(0,1fr)_auto] max-lg:[&_tr]:items-center max-lg:[&_tr]:border-b max-lg:[&_tr]:p-3 max-lg:[&_td]:border-0 max-lg:[&_td]:px-1 max-lg:[&_td]:py-1">
           <caption className="sr-only">Insumos</caption>
           <thead>
             <tr>
               <Th>Insumo</Th>
               <Th className="text-right">Stock</Th>
-              <Th className="hidden sm:table-cell">Nivel</Th>
-              <Th className="hidden md:table-cell">Recetas</Th>
+              <Th className="hidden xl:table-cell">Nivel</Th>
+              <Th className="hidden xl:table-cell">Recetas</Th>
               <Th>Estado</Th>
               {isAdmin && <Th className="text-right">Acciones</Th>}
             </tr>
@@ -96,7 +96,7 @@ async function Supplies({ q, low, isAdmin }: { q?: string; low: boolean; isAdmin
               return (
                 <tr key={s.id} className={cn(!s.active && 'text-canela')}>
                   <Td>
-                    <Link href={`/panel/inventario?vista=historial&insumo=${s.id}`} className="font-semibold hover:underline">
+                    <Link href={`/panel/inventario?vista=historial&insumo=${s.id}`} className="inline-flex min-h-11 items-center font-semibold hover:underline">
                       {s.name}
                     </Link>
                   </Td>
@@ -104,16 +104,16 @@ async function Supplies({ q, low, isAdmin }: { q?: string; low: boolean; isAdmin
                     <span className={cn('font-semibold', s.stock <= 0 && 'text-fresa')}>{formatQty(s.stock, s.unit)}</span>
                     <span className="block text-xs text-canela">mín. {formatQty(s.min_stock, s.unit)}</span>
                   </Td>
-                  <Td className="hidden w-40 sm:table-cell">
+                  <Td className="hidden w-40 xl:table-cell">
                     <div className="h-2 rounded-full bg-vainilla-50" aria-hidden>
                       <div className={cn('h-2 rounded-full', s.stock <= 0 ? 'bg-fresa' : isLow ? 'bg-mango' : 'bg-canela/60')} style={{ width: `${Math.max(3, pct)}%` }} />
                     </div>
                   </Td>
-                  <Td className="hidden md:table-cell">{s.used_in} {s.used_in === 1 ? 'producto' : 'productos'}</Td>
+                  <Td className="hidden xl:table-cell">{s.used_in} {s.used_in === 1 ? 'producto' : 'productos'}</Td>
                   <Td>{!s.active ? <Badge>Inactivo</Badge> : s.stock <= 0 ? <Badge tone="bad">Agotado</Badge> : isLow ? <Badge tone="warn">Bajo mínimo</Badge> : <Badge tone="ok">OK</Badge>}</Td>
                   {isAdmin && (
-                    <Td className="whitespace-nowrap text-right">
-                      <div className="flex justify-end gap-1">
+                    <Td className="whitespace-nowrap text-right max-lg:col-span-2">
+                      <div className="flex justify-end gap-1 max-lg:justify-between">
                         <MovementButton supply={s} type="ingreso" />
                         <MovementButton supply={s} type="ajuste" />
                         <SupplyFormButton supply={s} />
@@ -163,7 +163,7 @@ async function History({ supplyId, type }: { supplyId?: string; type?: string })
       {rows.length === 0 ? (
         <EmptyState title="Sin movimientos con esos filtros" />
       ) : (
-        <Table>
+        <Table className="max-lg:[&_thead]:sr-only max-lg:[&_tr]:grid max-lg:[&_tr]:grid-cols-[minmax(0,1fr)_auto] max-lg:[&_tr]:items-center max-lg:[&_tr]:border-b max-lg:[&_tr]:p-3 max-lg:[&_td]:border-0 max-lg:[&_td]:px-1 max-lg:[&_td]:py-1">
           <caption className="sr-only">Movimientos de inventario</caption>
           <thead>
             <tr>
@@ -178,8 +178,8 @@ async function History({ supplyId, type }: { supplyId?: string; type?: string })
           <tbody>
             {rows.map((m) => (
               <tr key={m.id}>
-                <Td className="whitespace-nowrap text-canela tabular">{formatEcuador(m.created_at)}</Td>
-                <Td>{m.supply_name}</Td>
+                <Td className="whitespace-nowrap text-canela tabular max-lg:text-right max-lg:text-xs">{formatEcuador(m.created_at)}</Td>
+                <Td className="max-lg:col-start-1 max-lg:row-start-1 max-lg:font-semibold">{m.supply_name}</Td>
                 <Td>
                   <Badge tone={m.type === 'venta' ? 'neutral' : m.type === 'anulacion' ? 'info' : m.type === 'ingreso' ? 'ok' : 'warn'}>{TYPE_LABEL[m.type] ?? m.type}</Badge>
                 </Td>
@@ -187,10 +187,10 @@ async function History({ supplyId, type }: { supplyId?: string; type?: string })
                   {m.quantity > 0 ? '+' : '−'}
                   {formatQty(Math.abs(m.quantity), m.unit)}
                 </Td>
-                <Td className="hidden whitespace-nowrap text-right tabular md:table-cell">{formatQty(m.stock_after, m.unit)}</Td>
-                <Td className="hidden text-sm lg:table-cell">
+                <Td className="whitespace-nowrap tabular lg:text-right"><span className="lg:hidden">Queda </span>{formatQty(m.stock_after, m.unit)}</Td>
+                <Td className="text-sm max-lg:col-span-2 [overflow-wrap:anywhere]">
                   {m.invoice_id ? (
-                    <Link href={`/panel/facturas/${m.invoice_id}`} className="font-semibold hover:underline">
+                    <Link href={`/panel/facturas/${m.invoice_id}`} className="inline-flex min-h-11 items-center font-semibold hover:underline">
                       Factura {formatInvoiceNumber(m.invoice_number!)}
                     </Link>
                   ) : (
