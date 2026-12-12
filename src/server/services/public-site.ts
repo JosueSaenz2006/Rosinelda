@@ -35,13 +35,18 @@ async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
 
 export async function getHomeData() {
   const now = Date.now()
-  const [settings, featured, promos, helado] = await Promise.all([
+  const [settings, featured, promos, helado, cover] = await Promise.all([
     safe<Settings>(getSettings, DEFAULT_SETTINGS),
     safe<PublicProduct[]>(() => getFeaturedProducts(6), []),
     safe<PromotionRow[]>(() => activePromotions(now), []),
     safe<HeladoDelDia | null>(() => heladoDelDia(now), null),
+    safe(() => all<{ name: string; image_url: string }>(
+      `SELECT name, image_url FROM products WHERE active = 1 AND image_url IS NOT NULL
+       ORDER BY CASE slug WHEN 'copa-rosinelda' THEN 1 WHEN 'fresas-con-crema' THEN 2
+                          WHEN 'granizado-de-sabores' THEN 3 ELSE 4 END, featured DESC, name LIMIT 3`,
+    ), []),
   ])
-  return { settings, featured, promos, helado, ivaRateBp: Number(settings.iva_rate_bp) }
+  return { settings, featured, promos, helado, cover, ivaRateBp: Number(settings.iva_rate_bp) }
 }
 
 export async function getMenuData() {

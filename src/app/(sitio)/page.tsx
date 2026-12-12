@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { Clock, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { Clock, IceCreamBowl, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { getHomeData } from '@/server/services/public-site'
 import { formatUSD, priceWithIva } from '@/lib/money'
 import { formatEcuadorDate } from '@/lib/dates'
@@ -13,7 +13,7 @@ import { SiteFooter } from '@/components/site/site-footer'
 export const revalidate = 60
 
 export default async function HomePage() {
-  const { settings, featured, promos, helado, ivaRateBp } = await getHomeData()
+  const { settings, featured, promos, helado, cover, ivaRateBp } = await getHomeData()
   const demo = settings.demo_notice === '1'
   const promoByProduct = new Map(promos.filter((p) => p.product_id && p.discount_percent).map((p) => [p.product_id!, p.discount_percent!]))
 
@@ -22,12 +22,12 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-vainilla-50">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-10 md:grid-cols-[1.05fr_1fr] md:pb-24 md:pt-14">
           <div>
-            <Logo priority className="w-28 md:w-36" />
-            <h1 className="mt-6 text-[44px] font-extrabold leading-[0.98] tracking-tight text-cacao sm:text-6xl lg:text-7xl">El placer de saborear</h1>
+            <Logo className="hidden md:block md:w-36" />
+            <h1 className="md:mt-6 text-[44px] font-extrabold leading-[0.98] tracking-tight text-cacao sm:text-6xl lg:text-7xl">El placer de saborear</h1>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-canela">
-              Helados, copas, frutas con crema, granizados y café en Ibarra. Lo hacemos en familia desde 1988.
+              Helados, copas, frutas con crema, granizados y café en Ibarra desde 1988.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-7 flex flex-wrap gap-3 max-sm:[&_a]:px-4 max-sm:[&_a]:text-[15px]">
               <Link href="/menu" className={buttonClass('primary', 'lg', 'rounded-full px-7')}>
                 Ver el menú
               </Link>
@@ -39,19 +39,19 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="relative mx-auto aspect-square w-full max-w-[480px]">
+          {cover.length > 0 && <div className="relative mx-auto aspect-square w-full max-w-[480px]">
             <div className="absolute inset-[6%] rounded-full bg-mango" aria-hidden />
             <div className="absolute inset-[12%] overflow-hidden rounded-full ring-8 ring-white">
-              <Image src="/products/copa-rosinelda.webp" alt="Copa Rosinelda con helado, fruta y salsa" fill priority sizes="(min-width: 768px) 420px, 80vw" className="object-cover" />
+              <Image src={cover[0].image_url} alt={cover[0].name} fill preload sizes="(min-width: 768px) 420px, 80vw" className="object-cover" />
             </div>
-            <div className="absolute bottom-[4%] left-0 size-[34%] overflow-hidden rounded-full ring-[6px] ring-white">
-              <Image src="/products/fresas-con-crema.webp" alt="Fresas con crema" fill sizes="160px" className="object-cover" />
-            </div>
-            <div className="absolute right-0 top-[2%] size-[28%] overflow-hidden rounded-full ring-[6px] ring-white">
-              <Image src="/products/granizado-de-sabores.webp" alt="Granizado de sabores" fill sizes="140px" className="object-cover" />
-            </div>
+            {cover[1] && <div className="absolute bottom-[4%] left-0 size-[34%] overflow-hidden rounded-full ring-[6px] ring-white">
+              <Image src={cover[1].image_url} alt={cover[1].name} fill sizes="160px" className="object-cover" />
+            </div>}
+            {cover[2] && <div className="absolute right-0 top-[2%] size-[28%] overflow-hidden rounded-full ring-[6px] ring-white">
+              <Image src={cover[2].image_url} alt={cover[2].name} fill sizes="140px" className="object-cover" />
+            </div>}
             <p className="absolute bottom-[14%] right-[2%] rotate-[-6deg] rounded-full bg-fresa px-4 py-2 text-sm font-bold text-white shadow-lg">Desde 1988</p>
-          </div>
+          </div>}
         </div>
       </section>
       <Drip className="-mt-px" />
@@ -64,7 +64,7 @@ export default async function HomePage() {
                 <Image src={helado.image_url} alt={helado.name} fill sizes="(min-width: 768px) 280px, 100vw" className="object-cover" />
               ) : (
                 <div className="grid size-full place-items-center">
-                  <span className="text-7xl font-extrabold text-white">{helado.name[0]}</span>
+                  <IceCreamBowl className="size-24 text-cacao" strokeWidth={1.4} aria-hidden />
                 </div>
               )}
             </div>
@@ -123,7 +123,7 @@ export default async function HomePage() {
         <section aria-labelledby="destacados" className="mx-auto max-w-6xl px-5 py-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 id="destacados" className="text-3xl font-extrabold tracking-tight md:text-4xl">
-              Lo que más se pide
+              Destacados del menú
             </h2>
             <Link href="/menu" className="inline-flex min-h-11 items-center font-semibold text-fresa underline-offset-4 hover:underline">
               Ver todo el menú
@@ -157,7 +157,7 @@ export default async function HomePage() {
             </ul>
             {demo && (
               <p className="mt-5 rounded-2xl bg-vainilla-50 p-3 text-xs text-canela">
-                Datos de contacto y horario de demostración: los archivos del reto no los incluyen. El local los cambia desde su panel.
+                Los precios, sabores, insumos, recetas, promociones, horarios y datos de contacto son de demostración.
               </p>
             )}
           </div>

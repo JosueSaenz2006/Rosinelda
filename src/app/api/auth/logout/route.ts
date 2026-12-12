@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { clearSessionCookie } from '@/server/auth/session'
 
-export async function POST(req: Request) {
+export async function POST() {
   await clearSessionCookie()
-  return NextResponse.redirect(new URL('/login', req.url), { status: 303 })
+  return new NextResponse(null, { status: 303, headers: { Location: '/login' } })
 }

@@ -20,7 +20,7 @@ export default async function MenuPage() {
         <ul className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-5 py-3">
           {menu.map((c) => (
             <li key={c.id}>
-              <a href={`#${c.slug}`} className="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full bg-vainilla-50 px-4 text-sm font-semibold hover:bg-vainilla-100">
+              <a href={`#${c.slug}`} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-vainilla-50 px-4 text-sm font-semibold hover:bg-vainilla-100">
                 {c.name}
               </a>
             </li>
