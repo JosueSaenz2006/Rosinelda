@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
       <div className="relative hidden overflow-hidden bg-cacao lg:block">
-        <Image src="/products/copa-rosinelda.webp" alt="" fill priority sizes="55vw" className="object-cover opacity-90" />
+        <Image src="/products/copa-rosinelda.webp" alt="" fill preload sizes="55vw" className="object-cover opacity-90" />
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-cacao via-cacao/70 to-transparent p-10 pt-32 text-white">
           <p className="max-w-md text-3xl font-bold leading-tight">El placer de saborear, ahora también en caja.</p>
           <p className="mt-3 max-w-md text-white/85">Ventas, facturas, inventario y el sitio del local en un solo lugar.</p>

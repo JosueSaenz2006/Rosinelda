@@ -9,6 +9,7 @@ import { api } from '@/lib/api-client'
 import { computeTotals, formatUSD, type DiscountInput } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import { Button, buttonClass } from '@/components/ui/button'
+import { openMobileDialog } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/misc'
 import { ChargeDialog } from './charge-dialog'
 import { DiscountDialog } from './discount-dialog'
@@ -168,6 +169,7 @@ export function Pos({ cashierName }: { cashierName: string }) {
   // Atajos: "/" buscar, Enter cobrar, F2 nueva venta. Esc lo maneja cada diálogo.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || result || document.querySelector('dialog[open]')) return
       const t = e.target as HTMLElement
       const typing = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT'
       if (e.key === '/' && !typing) {
@@ -176,7 +178,7 @@ export function Pos({ cashierName }: { cashierName: string }) {
       } else if (e.key === 'F2') {
         e.preventDefault()
         resetOrder()
-      } else if (e.key === 'Enter' && !charging && !discountOpen && !result && lines.length > 0 && (!typing || t === searchRef.current)) {
+      } else if (e.key === 'Enter' && !t.closest('button,a') && !charging && !discountOpen && lines.length > 0 && (!typing || t === searchRef.current)) {
         if (t === searchRef.current && visible.length === 1 && query) return
         e.preventDefault()
         setCharging(true)
@@ -237,7 +239,7 @@ export function Pos({ cashierName }: { cashierName: string }) {
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={onSearchKey}
                 placeholder="Buscar producto   ( / )"
-                className="min-h-12 w-full rounded-2xl border border-cacao/15 bg-white pl-10 pr-10 text-[15px] focus:border-fresa focus:outline-none focus:ring-2 focus:ring-fresa/20"
+                className="min-h-12 w-full rounded-2xl border border-cacao/15 bg-white pl-10 pr-10 text-[15px] placeholder:text-canela focus:border-fresa"
               />
               {query && (
                 <button onClick={() => setQuery('')} className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full hover:bg-vainilla-50" aria-label="Limpiar búsqueda">
@@ -246,12 +248,11 @@ export function Pos({ cashierName }: { cashierName: string }) {
               )}
             </label>
           </div>
-          <div className="mt-3 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Categorías">
+          <div className="mt-3 flex gap-2 overflow-x-auto p-1" role="group" aria-label="Categorías">
             {[{ id: 'todas', name: 'Todo' }, ...(catalog?.categories ?? [])].map((c) => (
               <button
                 key={c.id}
-                role="tab"
-                aria-selected={category === c.id}
+                aria-pressed={category === c.id}
                 onClick={() => setCategory(c.id)}
                 className={cn(
                   'min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors',
@@ -332,7 +333,7 @@ export function Pos({ cashierName }: { cashierName: string }) {
       {/* Celular y tablet vertical: barra con el total siempre visible + hoja inferior */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-cacao/10 bg-white p-3 lg:hidden">
         <div className="flex items-center gap-3">
-          <button ref={mobileTargetRef} onClick={() => setSheet(true)} className="flex min-h-12 flex-1 items-center gap-3 rounded-2xl bg-vainilla-50 px-4 text-left" aria-label="Ver ticket">
+          <button ref={mobileTargetRef} onClick={() => setSheet(true)} aria-haspopup="dialog" aria-expanded={sheet} className="flex min-h-12 flex-1 items-center gap-3 rounded-2xl bg-vainilla-50 px-4 text-left" aria-label="Ver ticket" aria-describedby="resumen-pedido">
             <ShoppingBag className="size-5" aria-hidden />
             <span className="text-sm">{itemCount} {itemCount === 1 ? 'producto' : 'productos'}</span>
             <motion.span key={bump} initial={{ scale: 1 }} animate={{ scale: [1, 1.12, 1] }} className="ml-auto text-lg font-bold tabular">
@@ -346,16 +347,15 @@ export function Pos({ cashierName }: { cashierName: string }) {
       </div>
       <AnimatePresence>
         {sheet && (
-          <>
-            <motion.div className="fixed inset-0 z-40 bg-cacao/40 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSheet(false)} aria-hidden />
-            <motion.div
-              className="fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-3xl bg-white lg:hidden"
+            <motion.dialog
+              ref={openMobileDialog}
+              onClose={(e) => { if (!e.currentTarget.open) setSheet(false) }}
+              onClick={(e) => { if (e.clientY < e.currentTarget.getBoundingClientRect().top) setSheet(false) }}
+              className="fixed inset-x-0 bottom-0 top-auto m-0 flex max-h-[88dvh] w-full max-w-none flex-col rounded-t-3xl bg-white text-cacao backdrop:bg-cacao/40 lg:hidden"
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
-              transition={{ type: 'spring', stiffness: 380, damping: 38 }}
-              role="dialog"
-              aria-modal="true"
+              transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 38 }}
               aria-label="Ticket"
             >
               <div className="flex justify-end px-3 pt-3">
@@ -364,10 +364,12 @@ export function Pos({ cashierName }: { cashierName: string }) {
                 </button>
               </div>
               {ticket}
-            </motion.div>
-          </>
+            </motion.dialog>
         )}
       </AnimatePresence>
+      <p id="resumen-pedido" className="sr-only" role="status" aria-atomic="true">
+        {itemCount} {itemCount === 1 ? 'producto' : 'productos'}. Total {formatUSD(totals.totalCents)}.
+      </p>
 
       {/* Bolitas en vuelo */}
       <div className="pointer-events-none fixed inset-0 z-[60]" aria-hidden>
@@ -550,7 +552,7 @@ function Row({ label, value }: { label: string; value: string }) {
 function SaleSuccess({ result, onNew }: { result: SaleResult; onNew: () => void }) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'F2' || e.key === 'Enter') {
+      if (e.key === 'F2' || (e.key === 'Enter' && !(e.target as HTMLElement).closest('a,button'))) {
         e.preventDefault()
         onNew()
       }

@@ -52,7 +52,7 @@ export function DiscountDialog({
 
   return (
     <Dialog open={open} onClose={onClose} title="Promoción o descuento" description="Una sola por venta. El descuento se aplica antes del IVA.">
-      <div className="mb-4 grid grid-cols-3 gap-2" role="tablist">
+      <div className="mb-4 grid grid-cols-3 gap-2" role="group" aria-label="Tipo de descuento">
         {(
           [
             ['promo', 'Promoción'],
@@ -62,8 +62,7 @@ export function DiscountDialog({
         ).map(([k, l]) => (
           <button
             key={k}
-            role="tab"
-            aria-selected={mode === k}
+            aria-pressed={mode === k}
             onClick={() => setMode(k)}
             className={cn('min-h-11 rounded-xl border text-sm font-semibold', mode === k ? 'border-cacao bg-cacao text-white' : 'border-cacao/15')}
           >

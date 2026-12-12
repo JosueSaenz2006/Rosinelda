@@ -47,7 +47,10 @@ export function ChargeDialog({
     if (open) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setError(null)
-      setTimeout(() => cashRef.current?.focus(), 50)
+      const timer = setTimeout(() => {
+        if (!document.activeElement?.matches('[role="radio"]')) cashRef.current?.focus()
+      }, 50)
+      return () => clearTimeout(timer)
     }
   }, [open, method])
 
@@ -105,6 +108,15 @@ export function ChargeDialog({
               type="button"
               role="radio"
               aria-checked={method === m.id}
+              tabIndex={method === m.id ? 0 : -1}
+              onKeyDown={(e) => {
+                const step = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 0
+                if (!step) return
+                e.preventDefault()
+                const next = (METHODS.indexOf(m) + step + METHODS.length) % METHODS.length
+                setMethod(METHODS[next].id)
+                e.currentTarget.parentElement?.querySelectorAll('button')[next]?.focus()
+              }}
               onClick={() => setMethod(m.id)}
               className={cn(
                 'flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border text-xs font-semibold transition-colors sm:text-sm',

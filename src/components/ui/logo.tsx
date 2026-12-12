@@ -9,7 +9,7 @@ export function Logo({ className, priority }: { className?: string; priority?: b
       alt="La Rosinelda"
       width={568}
       height={591}
-      priority={priority}
+      preload={priority}
       className={cn('h-auto w-20', className)}
     />
   )

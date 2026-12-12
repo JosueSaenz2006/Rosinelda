@@ -2,7 +2,7 @@ import { forwardRef, useId } from 'react'
 import { cn } from '@/lib/utils'
 
 const base =
-  'w-full rounded-xl border border-cacao/20 bg-white px-3 text-[15px] text-cacao placeholder:text-canela/70 focus:border-fresa focus:outline-none focus:ring-2 focus:ring-fresa/20 disabled:bg-vainilla-50'
+  'w-full rounded-xl border border-cacao/20 bg-white px-3 text-[15px] text-cacao placeholder:text-canela focus:border-fresa disabled:bg-vainilla-50'
 
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...p }, ref) {
   return <input ref={ref} className={cn(base, 'min-h-11', className)} {...p} />

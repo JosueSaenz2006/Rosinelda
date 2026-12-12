@@ -7,7 +7,7 @@ export default function SitioLayout({ children }: { children: React.ReactNode })
         Saltar al contenido
       </a>
       <SiteHeader />
-      <main id="contenido" className="flex-1">
+      <main id="contenido" tabIndex={-1} className="flex-1 scroll-mt-20">
         {children}
       </main>
     </div>

@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { Logo } from '@/components/ui/logo'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, MotionConfig } from 'motion/react'
+import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react'
+import { openMobileDialog } from '@/components/ui/dialog'
 import {
   BarChart3, Boxes, ChevronsLeft, IceCreamBowl, LogOut, Menu, Receipt, Settings, Tag, TriangleAlert, Store, X, ShoppingBasket,
 } from 'lucide-react'
@@ -106,6 +107,7 @@ export function PanelShell({ actor, lowStockCount, children }: { actor: { name: 
   const items = NAV.filter((n) => n.roles.includes(actor.role))
   const [collapsed, setCollapsed] = useState(false)
   const [drawer, setDrawer] = useState(false)
+  const reduce = useReducedMotion()
   const isPos = pathname.startsWith('/panel/pos')
 
   useEffect(() => {
@@ -135,7 +137,7 @@ export function PanelShell({ actor, lowStockCount, children }: { actor: { name: 
         {/* Barra lateral de escritorio: el elemento de interacción del Vibe Pack */}
         <motion.aside
           animate={{ width: collapsed ? 80 : 252 }}
-          transition={spring}
+          transition={reduce ? { duration: 0 } : spring}
           className="no-print sticky top-0 hidden h-dvh shrink-0 flex-col bg-cacao px-3 py-5 lg:flex"
           aria-label="Menú del panel"
         >
@@ -165,7 +167,7 @@ export function PanelShell({ actor, lowStockCount, children }: { actor: { name: 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Barra superior móvil */}
           <header className="no-print sticky top-0 z-30 flex h-[61px] items-center gap-3 border-b border-cacao/10 bg-white/95 px-4 py-2 backdrop-blur lg:hidden">
-            <button onClick={() => setDrawer(true)} className="grid size-11 place-items-center rounded-xl hover:bg-vainilla-50" aria-label="Abrir menú">
+            <button onClick={() => setDrawer(true)} aria-haspopup="dialog" aria-expanded={drawer} className="grid size-11 place-items-center rounded-xl hover:bg-vainilla-50" aria-label="Abrir menú">
               <Menu className="size-6" />
             </button>
             <Logo className="w-9" />
@@ -190,24 +192,16 @@ export function PanelShell({ actor, lowStockCount, children }: { actor: { name: 
         {/* Menú móvil */}
         <AnimatePresence>
           {drawer && (
-            <>
-              <motion.div
-                className="fixed inset-0 z-40 bg-cacao/40 lg:hidden"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setDrawer(false)}
-                aria-hidden
-              />
-              <motion.aside
-                className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-cacao px-3 py-5 lg:hidden"
+              <motion.dialog
+                ref={openMobileDialog}
+                onClose={(e) => { if (!e.currentTarget.open) setDrawer(false) }}
+                onClick={(e) => { if (e.clientX > e.currentTarget.getBoundingClientRect().right) setDrawer(false) }}
+                className="fixed inset-y-0 left-0 m-0 flex h-dvh max-h-dvh w-72 flex-col overflow-y-auto bg-cacao px-3 py-5 text-white backdrop:bg-cacao/40 lg:hidden"
                 initial={{ x: -300 }}
                 animate={{ x: 0 }}
                 exit={{ x: -300 }}
-                transition={spring}
+                transition={reduce ? { duration: 0 } : spring}
                 aria-label="Menú del panel"
-                role="dialog"
-                aria-modal="true"
               >
                 <div className="mb-6 flex items-center justify-between px-1">
                   <span className="rounded-xl bg-white p-1.5">
@@ -224,8 +218,7 @@ export function PanelShell({ actor, lowStockCount, children }: { actor: { name: 
                   <Store className="size-5" /> Ver el sitio
                 </Link>
                 <Footer actor={actor} collapsed={false} />
-              </motion.aside>
-            </>
+              </motion.dialog>
           )}
         </AnimatePresence>
       </div>

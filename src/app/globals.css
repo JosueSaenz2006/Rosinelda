@@ -27,7 +27,11 @@
   }
   :focus-visible {
     outline: 2px solid var(--color-fresa);
+    box-shadow: 0 0 0 5px var(--color-crema);
     outline-offset: 2px;
+  }
+  :is(a, button, input, select, textarea) {
+    scroll-margin-block: 11rem 6rem;
   }
   ::selection {
     background: var(--color-mango);
