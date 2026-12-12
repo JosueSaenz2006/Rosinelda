@@ -1,0 +1,121 @@
+import Link from 'next/link'
+import { requirePageRole } from '@/server/auth/require-role'
+import { listInvoices } from '@/server/services/invoices'
+import { formatInvoiceNumber } from '@/lib/invoice-number'
+import { formatEcuador, ecuadorDateStart } from '@/lib/dates'
+import { formatUSD } from '@/lib/money'
+import { PAYMENT_LABEL } from '@/lib/utils'
+import { Badge, EmptyState, PageHeader, Table, Td, Th } from '@/components/ui/misc'
+import { buttonClass } from '@/components/ui/button'
+import { Input, Select } from '@/components/ui/field'
+
+export const metadata = { title: 'Facturas' }
+const PAGE = 30
+
+export default async function FacturasPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  await requirePageRole(['admin', 'cajero'])
+  const sp = await searchParams
+  const page = Math.max(1, Number(sp.pagina) || 1)
+  const from = sp.desde && /^\d{4}-\d{2}-\d{2}$/.test(sp.desde) ? ecuadorDateStart(sp.desde) : undefined
+  const to = sp.hasta && /^\d{4}-\d{2}-\d{2}$/.test(sp.hasta) ? ecuadorDateStart(sp.hasta) + 86_400_000 : undefined
+  const { rows, hasMore } = await listInvoices({ q: sp.q?.trim() || undefined, status: sp.estado, from, to, limit: PAGE, offset: (page - 1) * PAGE })
+  const qs = (p: number) => {
+    const u = new URLSearchParams()
+    for (const k of ['q', 'estado', 'desde', 'hasta'] as const) if (sp[k]) u.set(k, sp[k]!)
+    u.set('pagina', String(p))
+    return `?${u}`
+  }
+  return (
+    <div className="mx-auto max-w-6xl">
+      <PageHeader title="Facturas" description="Busca por número, cliente o cédula. Abre una factura para verla, imprimirla o anularla." />
+      <form className="mb-4 grid gap-3 rounded-2xl border border-cacao/10 bg-white p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]" role="search">
+        <label className="flex flex-col gap-1 text-sm font-semibold">
+          Buscar
+          <Input name="q" defaultValue={sp.q} placeholder="Número, cliente o cédula" />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-semibold">
+          Estado
+          <Select name="estado" defaultValue={sp.estado ?? ''}>
+            <option value="">Todas</option>
+            <option value="emitida">Emitidas</option>
+            <option value="anulada">Anuladas</option>
+          </Select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-semibold">
+          Desde
+          <Input type="date" name="desde" defaultValue={sp.desde} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-semibold">
+          Hasta
+          <Input type="date" name="hasta" defaultValue={sp.hasta} />
+        </label>
+        <div className="flex items-end gap-2">
+          <button className={buttonClass('secondary', 'md', 'flex-1')}>Filtrar</button>
+          <Link href="/panel/facturas" className={buttonClass('ghost')}>
+            Limpiar
+          </Link>
+        </div>
+      </form>
+
+      {rows.length === 0 ? (
+        <EmptyState
+          title="No hay facturas con esos filtros"
+          body="Prueba con otro rango de fechas o limpia la búsqueda."
+          action={
+            <Link href="/panel/pos" className={buttonClass('primary')}>
+              Ir a la caja
+            </Link>
+          }
+        />
+      ) : (
+        <Table>
+          <caption className="sr-only">Facturas emitidas</caption>
+          <thead>
+            <tr>
+              <Th>Número</Th>
+              <Th>Fecha</Th>
+              <Th>Cliente</Th>
+              <Th className="hidden md:table-cell">Pago</Th>
+              <Th className="hidden md:table-cell">Cajero</Th>
+              <Th className="text-right">Total</Th>
+              <Th>Estado</Th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id} className="hover:bg-vainilla-50/40">
+                <Td>
+                  <Link href={`/panel/facturas/${r.id}`} className="font-semibold tabular underline-offset-2 hover:underline">
+                    {formatInvoiceNumber(r.number)}
+                  </Link>
+                </Td>
+                <Td className="whitespace-nowrap text-canela tabular">{formatEcuador(r.issued_at)}</Td>
+                <Td>{r.customer_name}</Td>
+                <Td className="hidden md:table-cell">{PAYMENT_LABEL[r.payment_method] ?? r.payment_method}</Td>
+                <Td className="hidden md:table-cell">{r.cashier}</Td>
+                <Td className={`text-right font-semibold tabular ${r.status === 'anulada' ? 'text-canela line-through' : ''}`}>{formatUSD(r.total_cents)}</Td>
+                <Td>{r.status === 'anulada' ? <Badge tone="bad">Anulada</Badge> : <Badge tone="ok">Emitida</Badge>}</Td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      )}
+      {(page > 1 || hasMore) && (
+        <nav className="mt-4 flex justify-between" aria-label="Paginación">
+          {page > 1 ? (
+            <Link href={qs(page - 1)} className={buttonClass('outline')}>
+              Anteriores
+            </Link>
+          ) : (
+            <span />
+          )}
+          {hasMore && (
+            <Link href={qs(page + 1)} className={buttonClass('outline')}>
+              Siguientes
+            </Link>
+          )}
+        </nav>
+      )}
+    </div>
+  )
+}
