@@ -1,0 +1,62 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/open-sans';
+
+@theme {
+  --color-cacao: #61340e;
+  --color-canela: #875c38;
+  --color-vainilla: #d9c090;
+  --color-fresa: #bb1f34;
+  --color-mango: #fbd356;
+  --color-hielo: #7dcbe3;
+  --color-crema: #ffffff;
+  /* Derivados para superficies suaves (no son colores de texto) */
+  --color-vainilla-50: #f8f2e6;
+  --color-vainilla-100: #efe3c8;
+  --color-hielo-50: #e9f6fb;
+  --color-fresa-700: #9a1729;
+  --color-cacao-900: #3e2008;
+  --font-sans: 'Open Sans Variable', system-ui, sans-serif;
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html {
+    color: var(--color-cacao);
+    background: var(--color-crema);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-fresa);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-mango);
+    color: var(--color-cacao);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .no-print { display: none !important; }
+}
+
+/* Entrada del hero: la salsa de fresa gotea una sola vez al cargar. */
+@keyframes drip-in {
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
+}
+.drip { transform-origin: top; animation: drip-in 1.1s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.25s both; }
+@media (prefers-reduced-motion: reduce) {
+  .drip { animation: none; }
+}
